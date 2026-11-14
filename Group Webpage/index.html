@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Team Programmer | CS Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-content">
+      <a href="#" class="brand">
+        <img src="img/team-logo.svg" alt="Team Programmer Logo" class="team-logo" />
+      </a>
+      <nav class="nav-links">
+        <a href="#vision">Team Vision</a>
+        <a href="#bios">Team Bios</a>
+        <a href="#rules">Team Rules</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container">
+      <span class="badge">&lt;hello_world /&gt;</span>
+      <h1>We Are <span class="highlight">Team Programmer</span></h1>
+      <p class="hero-subtitle">
+        A collaborative group of computer scientists building clean, scalable, and user-centered software solutions.
+      </p>
+    </div>
+  </section>
+
+  <section id="vision" class="section">
+    <div class="container">
+      <div class="vision-grid">
+        <div class="card mission-card">
+          <h2>Our Mission &amp; Vision</h2>
+          <p>
+            As <strong>Team Programmer</strong>, our mission is to bridge strong theoretical computer science foundations with practical, modern software engineering. We value readable code, modular architecture, continuous learning, and thoughtful design that solves real-world problems efficiently.
+          </p>
+          <div class="values-tags">
+            <span>Clean Code</span>
+            <span>Agile Collaboration</span>
+            <span>User-First Design</span>
+            <span>Continuous Iteration</span>
+          </div>
+        </div>
+
+        <div id="rules" class="card rules-card">
+          <h2>Team Rules &amp; Agreements</h2>
+          <ul class="rules-list">
+            <li><strong>Version Control First:</strong> Work on separate feature branches and write clear, descriptive commit messages.</li>
+            <li><strong>Open Communication:</strong> Share blockers early and respond to team messages within 24 hours.</li>
+            <li><strong>Respect &amp; Code Reviews:</strong> Critique code constructively—never the coder—and test before merging to <code>main</code>.</li>
+            <li><strong>Shared Accountability:</strong> Meet internal sprint checkpoints ahead of Canvas deadlines so everyone contributes evenly.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="bios" class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2>Meet the Engineers</h2>
+        <p>Click "Show Bio &amp; Moodboard" on any member card to explore their background and CS inspirations.</p>
+      </div>
+
+      <div class="bios-grid">
+        <article class="member-card theme-cyan">
+          <div class="member-top">
+            <img
+              src="https://api.dicebear.com/9.x/bottts-neutral/svg?seed=ShivPatel&backgroundColor=0f172a"
+              alt="Shiv Patel Avatar"
+              class="avatar"
+            />
+            <div class="member-info">
+              <h3>Shiv Patel</h3>
+              <p class="role">Full-Stack &amp; Backend Developer</p>
+            </div>
+          </div>
+
+          <button class="toggle-bio-btn" aria-expanded="false">Show Bio &amp; Moodboard</button>
+
+          <div class="bio-details hidden">
+            <p class="bio-text">
+              Computer Science student passionate about Python, RESTful APIs with FastAPI, relational databases, and building modular software systems from the ground up.
+            </p>
+
+            <div class="moodboard">
+              <h4>CS Inspiration Moodboard</h4>
+              <div class="moodboard-images">
+                <figure>
+                  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg" alt="Python" />
+                  <figcaption>Python</figcaption>
+                </figure>
+                <figure>
+                  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/fastapi/fastapi-original.svg" alt="FastAPI" />
+                  <figcaption>FastAPI</figcaption>
+                </figure>
+                <figure>
+                  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mysql/mysql-original.svg" alt="MySQL" />
+                  <figcaption>MySQL</figcaption>
+                </figure>
+              </div>
+              <div class="moodboard-links">
+                <a href="https://github.com/ShivPatel999" target="_blank" rel="noopener">GitHub (@ShivPatel999)</a>
+                <a href="https://fastapi.tiangolo.com/" target="_blank" rel="noopener">FastAPI Docs</a>
+                <a href="https://roadmap.sh/backend" target="_blank" rel="noopener">Backend Roadmap</a>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="member-card theme-purple">
+          <div class="member-top">
+            <img
+              src="https://api.dicebear.com/9.x/bottts-neutral/svg?seed=MemberTwo&backgroundColor=1e1b4b"
+              alt="Team Member 2 Avatar"
+              class="avatar"
+            />
+            <div class="member-info">
+              <h3>Teammate Name 2</h3>
+              <p class="role">Frontend &amp; UI/UX Developer</p>
+            </div>
+          </div>
+
+          <button class="toggle-bio-btn" aria-expanded="false">Show Bio &amp; Moodboard</button>
+
+          <div class="bio-details hidden">
+            <p class="bio-text">
+              [Teammate 2: Replace this text with your CS background, favorite programming languages, and what excites you about software development!]
+            </p>
+
+            <div class="moodboard">
+              <h4>CS Inspiration Moodboard</h4>
+              <div class="moodboard-images">
+                <figure>
+                  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg" alt="JavaScript" />
+                  <figcaption>JavaScript</figcaption>
+                </figure>
+                <figure>
+                  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg" alt="React" />
+                  <figcaption>React</figcaption>
+                </figure>
+                <figure>
+                  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/figma/figma-original.svg" alt="Figma" />
+                  <figcaption>Figma</figcaption>
+                </figure>
+              </div>
+              <div class="moodboard-links">
+                <a href="https://github.com/" target="_blank" rel="noopener">My GitHub</a>
+                <a href="https://developer.mozilla.org/" target="_blank" rel="noopener">MDN Web Docs</a>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="member-card theme-emerald">
+          <div class="member-top">
+            <img
+              src="https://api.dicebear.com/9.x/bottts-neutral/svg?seed=MemberThree&backgroundColor=064e3b"
+              alt="Team Member 3 Avatar"
+              class="avatar"
+            />
+            <div class="member-info">
+              <h3>Teammate Name 3</h3>
+              <p class="role">Systems &amp; QA Engineer</p>
+            </div>
+          </div>
+
+          <button class="toggle-bio-btn" aria-expanded="false">Show Bio &amp; Moodboard</button>
+
+          <div class="bio-details hidden">
+            <p class="bio-text">
+              [Teammate 3: Replace this text with your personal bio, favorite developer tools, or computer science role models!]
+            </p>
+
+            <div class="moodboard">
+              <h4>CS Inspiration Moodboard</h4>
+              <div class="moodboard-images">
+                <figure>
+                  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/git/git-original.svg" alt="Git" />
+                  <figcaption>Git</figcaption>
+                </figure>
+                <figure>
+                  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/linux/linux-original.svg" alt="Linux" />
+                  <figcaption>Linux</figcaption>
+                </figure>
+                <figure>
+                  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/vscode/vscode-original.svg" alt="VS Code" />
+                  <figcaption>VS Code</figcaption>
+                </figure>
+              </div>
+              <div class="moodboard-links">
+                <a href="https://github.com/" target="_blank" rel="noopener">My GitHub</a>
+                <a href="https://stackoverflow.com/" target="_blank" rel="noopener">Stack Overflow</a>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2026 <strong>Team Programmer</strong> &bull; Built with HTML, CSS &amp; JavaScript</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
