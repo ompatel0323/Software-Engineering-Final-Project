@@ -1,40 +1,10 @@
 import pytest
-from fastapi import FastAPI, HTTPException
-from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
+from fastapi import HTTPException
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
-from sqlalchemy.pool import StaticPool
 
 from ..controllers import menu_items as controller
-from ..dependencies.database import get_db
-from ..models import model_loader
-from ..routers.index import load_routes
 from ..schemas.menu_items import MenuItemCreate
-
-
-@pytest.fixture
-def client(mocker):
-    engine = create_engine(
-        "sqlite://",
-        connect_args={"check_same_thread": False},
-        poolclass=StaticPool,
-    )
-
-    def get_test_db():
-        with Session(engine) as session:
-            yield session
-
-    try:
-        mocker.patch.object(model_loader, "engine", engine)
-        model_loader.index()
-        app = FastAPI()
-        load_routes(app)
-        app.dependency_overrides[get_db] = get_test_db
-        with TestClient(app) as test_client:
-            yield test_client
-    finally:
-        engine.dispose()
 
 
 @pytest.fixture

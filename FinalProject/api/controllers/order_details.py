@@ -1,69 +1,69 @@
-from sqlalchemy.orm import Session
-from fastapi import HTTPException, status, Response, Depends
-from ..models import order_details as model
+from fastapi import HTTPException, Response, status
 from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
+
+from ..models.order_details import OrderDetail
+from ..schemas.order_details import OrderDetailCreate, OrderDetailUpdate
 
 
-def create(db: Session, request):
-    new_item = model.OrderDetail(
-        order_id=request.order_id,
-        sandwich_id=request.sandwich_id,
-        amount=request.amount
-    )
-
+def create(db: Session, request: OrderDetailCreate):
+    item = OrderDetail(**request.model_dump(exclude_unset=True))
     try:
-        db.add(new_item)
+        db.add(item)
         db.commit()
-        db.refresh(new_item)
+        db.refresh(item)
     except SQLAlchemyError as e:
-        error = str(e.__dict__['orig'])
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=error)
-
-    return new_item
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail=str(getattr(e, "orig", e))
+        ) from e
+    return item
 
 
 def read_all(db: Session):
     try:
-        result = db.query(model.OrderDetail).all()
+        return db.query(OrderDetail).all()
     except SQLAlchemyError as e:
-        error = str(e.__dict__['orig'])
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=error)
-    return result
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail=str(getattr(e, "orig", e))
+        ) from e
 
 
-def read_one(db: Session, item_id):
+def read_one(db: Session, item_id: int):
     try:
-        item = db.query(model.OrderDetail).filter(model.OrderDetail.id == item_id).first()
-        if not item:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Id not found!")
+        item = db.get(OrderDetail, item_id)
     except SQLAlchemyError as e:
-        error = str(e.__dict__['orig'])
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=error)
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail=str(getattr(e, "orig", e))
+        ) from e
+    if item is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Id not found!")
     return item
 
 
-def update(db: Session, item_id, request):
+def update(db: Session, item_id: int, request: OrderDetailUpdate):
+    item = read_one(db, item_id)
     try:
-        item = db.query(model.OrderDetail).filter(model.OrderDetail.id == item_id)
-        if not item.first():
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Id not found!")
-        update_data = request.dict(exclude_unset=True)
-        item.update(update_data, synchronize_session=False)
+        for field, value in request.model_dump(exclude_unset=True).items():
+            setattr(item, field, value)
         db.commit()
+        db.refresh(item)
     except SQLAlchemyError as e:
-        error = str(e.__dict__['orig'])
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=error)
-    return item.first()
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail=str(getattr(e, "orig", e))
+        ) from e
+    return item
 
 
-def delete(db: Session, item_id):
+def delete(db: Session, item_id: int):
+    item = read_one(db, item_id)
     try:
-        item = db.query(model.OrderDetail).filter(model.OrderDetail.id == item_id)
-        if not item.first():
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Id not found!")
-        item.delete(synchronize_session=False)
+        db.delete(item)
         db.commit()
     except SQLAlchemyError as e:
-        error = str(e.__dict__['orig'])
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=error)
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail=str(getattr(e, "orig", e))
+        ) from e
     return Response(status_code=status.HTTP_204_NO_CONTENT)

@@ -12,6 +12,7 @@ class OrderDetailCreate(OrderDetailBase):
     pass
 
 class OrderDetailUpdate(BaseModel):
+    menu_item_id: Optional[int] = None
     amount: Optional[int] = None
     item_price: Optional[Decimal] = None
 
