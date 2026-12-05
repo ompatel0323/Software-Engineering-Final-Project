@@ -1,27 +1,20 @@
-from datetime import datetime
 from typing import Optional
-from pydantic import BaseModel
-from .sandwiches import Sandwich
-
+from decimal import Decimal
+from pydantic import BaseModel, ConfigDict
 
 class OrderDetailBase(BaseModel):
+    order_id: int
+    menu_item_id: int
     amount: int
-
+    item_price: Decimal
 
 class OrderDetailCreate(OrderDetailBase):
-    order_id: int
-    sandwich_id: int
+    pass
 
 class OrderDetailUpdate(BaseModel):
-    order_id: Optional[int] = None
-    sandwich_id: Optional[int] = None
     amount: Optional[int] = None
-
+    item_price: Optional[Decimal] = None
 
 class OrderDetail(OrderDetailBase):
     id: int
-    order_id: int
-    sandwich: Sandwich = None
-
-    class ConfigDict:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)

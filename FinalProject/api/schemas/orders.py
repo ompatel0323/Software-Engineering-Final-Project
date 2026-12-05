@@ -1,28 +1,24 @@
-from datetime import datetime
 from typing import Optional
-from pydantic import BaseModel
-from .order_details import OrderDetail
-
-
+from datetime import datetime
+from decimal import Decimal
+from pydantic import BaseModel, ConfigDict
 
 class OrderBase(BaseModel):
-    customer_name: str
-    description: Optional[str] = None
-
+    customer_id: int
+    promotion_id: Optional[int] = None
+    tracking_number: str
+    order_status: str = "Pending"
+    total_price: Decimal
 
 class OrderCreate(OrderBase):
     pass
 
-
 class OrderUpdate(BaseModel):
-    customer_name: Optional[str] = None
-    description: Optional[str] = None
-
+    promotion_id: Optional[int] = None
+    order_status: Optional[str] = None
+    total_price: Optional[Decimal] = None
 
 class Order(OrderBase):
     id: int
-    order_date: Optional[datetime] = None
-    order_details: list[OrderDetail] = None
-
-    class ConfigDict:
-        from_attributes = True
+    order_date: datetime
+    model_config = ConfigDict(from_attributes=True)
