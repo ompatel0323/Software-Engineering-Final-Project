@@ -4,10 +4,12 @@
 
 Run the shell commands below from `FinalProject/`.
 
-1. Install the Python dependencies, including `python-dotenv`.
+1. Use Python 3.10 or newer to create a virtual environment and install the project dependencies, including `python-dotenv`.
 
    ```sh
-   pip install -r requirements.txt
+   python3 -m venv .venv
+   source .venv/bin/activate
+   python -m pip install -r requirements.txt
    ```
 
 2. Start MySQL and connect with `mysql -u root -p`. Create the database in the MySQL prompt.
@@ -47,8 +49,9 @@ Run the shell commands below from `FinalProject/`.
 
 ## Tests
 
-Run the automated suite from `FinalProject/`.
+From `FinalProject/`, activate the virtual environment in each new terminal before running the suite. `python -m pytest` uses the same Python that has the project dependencies installed.
 
 ```sh
-pytest
+source .venv/bin/activate
+python -m pytest -v
 ```
