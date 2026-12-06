@@ -1,11 +1,21 @@
+from contextlib import asynccontextmanager
+
 import uvicorn
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from .routers import index as indexRoute
+
 from .dependencies.config import conf
+from .models import model_loader
+from .routers import index as indexRoute
 
 
-app = FastAPI(title="Online Restaurant Ordering System API")
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    model_loader.index()
+    yield
+
+
+app = FastAPI(title="Online Restaurant Ordering System API", lifespan=lifespan)
 
 origins = ["*"]
 

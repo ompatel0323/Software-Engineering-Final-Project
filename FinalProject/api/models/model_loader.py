@@ -1,3 +1,4 @@
+from ..dependencies.database import Base, engine
 from . import (  # noqa: F401
     Ingredient,
     MenuCategory,
@@ -9,3 +10,7 @@ from . import (  # noqa: F401
     PromoCode,
     Review,
 )
+
+
+def index(bind_engine=None):
+    Base.metadata.create_all(bind=bind_engine or engine)

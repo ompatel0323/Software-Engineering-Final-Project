@@ -315,7 +315,7 @@ def update_menu_item(item_id: int, request: schema.MenuItemUpdate, db: Session =
     changes = request.model_dump(exclude_unset=True)
     if changes.get("category_id") is not None and db.get(MenuCategory, changes["category_id"]) is None:
         _not_found("Menu category")
-    _apply_fields(record, request)
+    _apply_fields(record, request, nullable_fields={"description"})
     _commit(db)
     db.refresh(record)
     return record
@@ -622,10 +622,16 @@ def delete_payment(item_id: int, db: Session = Depends(get_db)):
 
 
 @router.get("/reviews/", response_model=list[schema.ReviewOut], tags=["Reviews"])
-def list_reviews(menu_item_id: int | None = None, db: Session = Depends(get_db)):
+def list_reviews(
+    menu_item_id: int | None = None,
+    is_complaint: bool | None = None,
+    db: Session = Depends(get_db),
+):
     query = db.query(Review)
     if menu_item_id is not None:
         query = query.filter(Review.menu_item_id == menu_item_id)
+    if is_complaint is not None:
+        query = query.filter(Review.is_complaint.is_(is_complaint))
     return query.order_by(Review.id).all()
 
 
@@ -665,7 +671,7 @@ def review_summary(
             "name": name,
             "review_count": count,
             "average_rating": float(avg) if avg is not None else None,
-            "complaint_count": complaints or 0,
+            "complaint_count": int(complaints or 0),
             "low_rated": avg is not None and avg < low_rating_below,
         }
         for item_id, name, count, avg, complaints in rows
@@ -810,10 +816,10 @@ def daily_revenue(
     target_date = date_value or report_date
     if target_date is None:
         raise HTTPException(status_code=422, detail="date is required")
-    total = _paid_revenue_query(db).filter(
-        func.date(Order.created_at) == target_date.isoformat()
+    total = _date_range(
+        _paid_revenue_query(db), target_date, target_date, Order.created_at
     ).scalar()
-    return {"date": target_date.isoformat(), "revenue": str(total or ZERO)}
+    return {"date": target_date.isoformat(), "revenue": str(Decimal(total or 0).quantize(CENT))}
 
 
 @router.get("/reports/revenue", tags=["Reports"])
@@ -826,7 +832,7 @@ def revenue_by_range(start_date: date, end_date: date, db: Session = Depends(get
     return {
         "start_date": start_date.isoformat(),
         "end_date": end_date.isoformat(),
-        "revenue": str(total or ZERO),
+        "revenue": str(Decimal(total or 0).quantize(CENT)),
     }
 
 
@@ -859,7 +865,7 @@ def monthly_revenue(year: int, db: Session = Depends(get_db)):
         .order_by(func.extract("month", Order.created_at))
         .all()
     )
-    totals = {int(month): str(total) for month, total in rows}
+    totals = {int(month): str(Decimal(total or 0).quantize(CENT)) for month, total in rows}
     return {"year": year, "monthly_revenue": {month: totals.get(month, "0.00") for month in range(1, 13)}}
 
 
@@ -872,4 +878,6 @@ def yearly_revenue(db: Session = Depends(get_db)):
         .order_by(func.extract("year", Order.created_at))
         .all()
     )
-    return {"yearly_revenue": {int(year): str(total) for year, total in rows}}
+    return {
+        "yearly_revenue": {int(year): str(Decimal(total or 0).quantize(CENT)) for year, total in rows}
+    }

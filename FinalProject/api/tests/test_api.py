@@ -1,9 +1,11 @@
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
-from sqlalchemy import inspect
+from sqlalchemy import inspect, select
 from sqlalchemy.orm import Session
 
+from ...seed_data import seed
+from ..dependencies.database import Base
 from ..models.orders import Order
 
 
@@ -379,3 +381,72 @@ def test_put_updates_all_nine_tables(client):
         ),
     ]
     assert [response.status_code for response in put_requests] == [200] * 9
+
+
+def test_update_menu_item_can_clear_description(client):
+    category = _category(client)
+    item = _menu_item(client, category["id"])
+    url = f"/menu-items/{item['id']}"
+    described = client.put(url, json={"description": "Served with sourdough"})
+    assert described.status_code == 200
+    assert described.json()["description"] == "Served with sourdough"
+
+    cleared = client.put(url, json={"description": None})
+    assert cleared.status_code == 200
+    assert cleared.json()["description"] is None
+    assert client.get(url).json()["description"] is None
+
+
+def test_list_reviews_can_filter_complaints_and_menu_item(client):
+    category = _category(client)
+    soup = _menu_item(client, category["id"])
+    salad = _menu_item(client, category["id"], name="Salad")
+    checkout = _checkout(client, soup["id"], items=[
+        {"menu_item_id": soup["id"], "quantity": 1},
+        {"menu_item_id": salad["id"], "quantity": 1},
+    ])
+    assert checkout.status_code == 201
+    order_id = checkout.json()["id"]
+    reviews = []
+    for item, rating, is_complaint in ((soup, 2, True), (soup, 5, False), (salad, 2, True)):
+        response = client.post("/reviews/", json={
+            "menu_item_id": item["id"],
+            "order_id": order_id,
+            "customer_name": "Avery Customer",
+            "rating": rating,
+            "is_complaint": is_complaint,
+        })
+        assert response.status_code == 201
+        reviews.append(response.json())
+
+    complaints = client.get("/reviews/", params={"is_complaint": "true"})
+    assert complaints.status_code == 200
+    assert complaints.json() == [reviews[0], reviews[2]]
+    non_complaints = client.get("/reviews/", params={"is_complaint": "false"})
+    assert non_complaints.status_code == 200
+    assert non_complaints.json() == [reviews[1]]
+    soup_complaints = client.get("/reviews/", params={
+        "menu_item_id": soup["id"], "is_complaint": "true",
+    })
+    assert soup_complaints.status_code == 200
+    assert soup_complaints.json() == [reviews[0]]
+
+
+def test_seed_populates_all_nine_tables_and_is_idempotent(db_engine):
+    Base.metadata.drop_all(bind=db_engine)
+    seed(db_engine)
+
+    with Session(db_engine) as session:
+        seeded_rows = {
+            table.name: session.execute(select(table).order_by(*table.primary_key)).all()
+            for table in Base.metadata.sorted_tables
+        }
+    assert len(seeded_rows) == 9
+    assert all(seeded_rows.values())
+
+    seed(db_engine)
+    with Session(db_engine) as session:
+        assert {
+            table.name: session.execute(select(table).order_by(*table.primary_key)).all()
+            for table in Base.metadata.sorted_tables
+        } == seeded_rows
