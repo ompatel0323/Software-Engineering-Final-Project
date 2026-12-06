@@ -5,13 +5,12 @@ from sqlalchemy import create_engine, event
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
-from ..dependencies.database import get_db
-from ..models import model_loader
+from ..dependencies.database import Base, get_db
 from ..routers.index import load_routes
 
 
 @pytest.fixture
-def db_engine(mocker):
+def db_engine():
     engine = create_engine(
         "sqlite://",
         connect_args={"check_same_thread": False},
@@ -23,8 +22,7 @@ def db_engine(mocker):
         connection.execute("PRAGMA foreign_keys=ON")
 
     try:
-        mocker.patch.object(model_loader, "engine", engine)
-        model_loader.index()
+        Base.metadata.create_all(bind=engine)
         yield engine
     finally:
         engine.dispose()
