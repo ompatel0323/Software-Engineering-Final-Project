@@ -43,6 +43,7 @@ class GuestCheckoutCreate(BaseModel):
     address: str
     email: Optional[str] = None
     promotion_id: Optional[int] = None
+    promotion_code: Optional[str] = None
     items: list[GuestOrderItemCreate] = Field(min_length=1)
 
 

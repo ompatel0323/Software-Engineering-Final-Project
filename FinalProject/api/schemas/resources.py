@@ -1,9 +1,10 @@
 from typing import Optional
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 class ResourceBase(BaseModel):
     item: str
-    amount: int
+    amount: int = Field(ge=0)
+    low_stock_threshold: int = Field(default=0, ge=0)
     unit: str
 
 class ResourceCreate(ResourceBase):
@@ -11,7 +12,8 @@ class ResourceCreate(ResourceBase):
 
 class ResourceUpdate(BaseModel):
     item: Optional[str] = None
-    amount: Optional[int] = None
+    amount: Optional[int] = Field(default=None, ge=0)
+    low_stock_threshold: Optional[int] = Field(default=None, ge=0)
     unit: Optional[str] = None
 
 class Resource(ResourceBase):

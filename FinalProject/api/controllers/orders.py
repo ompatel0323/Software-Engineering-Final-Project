@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import date, datetime, time, timedelta, timezone
 from decimal import Decimal
 from uuid import uuid4
 
@@ -12,6 +12,7 @@ from ..models.menu_items import MenuItem
 from ..models.order_details import OrderDetail
 from ..models.orders import Order
 from ..models.promotions import Promotion
+from .inventory import adjust_inventory
 from ..schemas import orders as schema
 
 
@@ -40,9 +41,18 @@ def create(db: Session, request: schema.OrderCreate):
         ) from e
 
 
-def read_all(db: Session):
+def read_all(
+    db: Session, start_date: date | None = None, end_date: date | None = None
+):
     try:
-        return db.scalars(select(Order).options(selectinload(Order.order_details))).all()
+        query = select(Order).options(selectinload(Order.order_details))
+        if start_date is not None:
+            query = query.where(Order.order_date >= datetime.combine(start_date, time.min))
+        if end_date is not None:
+            query = query.where(
+                Order.order_date < datetime.combine(end_date + timedelta(days=1), time.min)
+            )
+        return db.scalars(query.order_by(Order.order_date, Order.id)).all()
     except SQLAlchemyError as e:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST, detail=str(getattr(e, "orig", e))
@@ -120,17 +130,39 @@ def _promotion_discount(db: Session, promotion_id: int) -> Decimal:
 
 def guest_checkout(db: Session, request: schema.GuestCheckoutCreate):
     try:
+        promotion_id = request.promotion_id
+        if request.promotion_code is not None:
+            if promotion_id is not None:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail="Provide promotion_id or promotion_code, not both",
+                )
+            promotion = db.scalar(
+                select(Promotion).where(
+                    Promotion.promotion_code == request.promotion_code.strip().upper()
+                )
+            )
+            if promotion is None:
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND, detail="Promotion not found"
+                )
+            promotion_id = promotion.id
+
         details = _build_order_details(db, request.items)
         total_price = sum((line.item_price * line.amount for line in details), Decimal("0.00"))
-        if request.promotion_id is not None:
-            discount = _promotion_discount(db, request.promotion_id)
+        if promotion_id is not None:
+            discount = _promotion_discount(db, promotion_id)
             total_price = max(Decimal("0.00"), total_price - discount)
+        quantities: dict[int, int] = {}
+        for item in request.items:
+            quantities[item.menu_item_id] = quantities.get(item.menu_item_id, 0) + item.amount
+        adjust_inventory(db, {}, quantities)
 
         order = Order(
             customer=Customer(
                 name=request.name, phone=request.phone, address=request.address, email=request.email
             ),
-            promotion_id=request.promotion_id,
+            promotion_id=promotion_id,
             tracking_number=_new_tracking_number(),
             order_status="Pending",
             total_price=total_price,
